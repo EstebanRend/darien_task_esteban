@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}Inicio - Tu Crédito{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">Panel de Control</h1>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Bancos Card -->
+    <div class="col-md-4">
+        <div class="card border-primary h-100">
+            <div class="card-body text-center">
+                <h5 class="card-title text-primary">
+                    <i class="bi bi-bank2"></i> Bancos
+                </h5>
+                <h2 class="display-4 text-primary">{{ total_bancos }}</h2>
+                <p class="card-text">Instituciones financieras registradas</p>
+                <div class="d-grid gap-2">
+                    <a href="{% url 'core:banco_list' %}" class="btn btn-outline-primary">Ver Bancos</a>
+                    <a href="{% url 'core:banco_create' %}" class="btn btn-primary">Crear Banco</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Clientes Card -->
+    <div class="col-md-4">
+        <div class="card border-success h-100">
+            <div class="card-body text-center">
+                <h5 class="card-title text-success">
+                    <i class="bi bi-people"></i> Clientes
+                </h5>
+                <h2 class="display-4 text-success">{{ total_clientes }}</h2>
+                <p class="card-text">Clientes registrados en el sistema</p>
+                <div class="d-grid gap-2">
+                    <a href="{% url 'core:cliente_list' %}" class="btn btn-outline-success">Ver Clientes</a>
+                    <a href="{% url 'core:cliente_create' %}" class="btn btn-success">Crear Cliente</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Créditos Card -->
+    <div class="col-md-4">
+        <div class="card border-info h-100">
+            <div class="card-body text-center">
+                <h5 class="card-title text-info">
+                    <i class="bi bi-credit-card"></i> Créditos
+                </h5>
+                <h2 class="display-4 text-info">{{ total_creditos }}</h2>
+                <p class="card-text">Créditos activos en el sistema</p>
+                <div class="d-grid gap-2">
+                    <a href="{% url 'core:credito_list' %}" class="btn btn-outline-info">Ver Créditos</a>
+                    <a href="{% url 'core:credito_create' %}" class="btn btn-info">Crear Crédito</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Bienvenido al Sistema Tu Crédito</h5>
+                <p class="card-text">
+                    Este sistema permite gestionar de forma eficiente los créditos otorgados a personal 
+                    de fuerzas militares, policía y armada, respaldados por instituciones financieras del país.
+                </p>
+                <hr>
+                <h6>Características principales:</h6>
+                <ul>
+                    <li>Gestión completa de bancos, clientes y créditos</li>
+                    <li>API REST con autenticación JWT</li>
+                    <li>Interfaz web moderna con operaciones asíncronas</li>
+                    <li>Panel de administración avanzado</li>
+                    <li>Documentación automática de la API</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

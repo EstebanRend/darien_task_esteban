@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}Clientes - Tu Crédito{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Clientes</h1>
+    <a href="{% url 'core:cliente_create' %}" class="btn btn-success">
+        <i class="bi bi-plus-circle"></i> Crear Cliente
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if clientes %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Email</th>
+                        <th>Edad</th>
+                        <th>Tipo</th>
+                        <th>Banco</th>
+                        <th>Créditos</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="clientes-table-body">
+                    {% for cliente in clientes %}
+                    <tr id="cliente-row-{{ cliente.id }}">
+                        <td>{{ cliente.id }}</td>
+                        <td><strong>{{ cliente.nombre_completo }}</strong></td>
+                        <td>{{ cliente.email }}</td>
+                        <td>{{ cliente.edad }} años</td>
+                        <td>
+                            <span class="badge bg-{% if cliente.tipo_persona == 'NATURAL' %}info{% else %}warning{% endif %}">
+                                {{ cliente.get_tipo_persona_display }}
+                            </span>
+                        </td>
+                        <td>{{ cliente.banco.nombre }}</td>
+                        <td>{{ cliente.creditos.count }}</td>
+                        <td>
+                            <a href="{% url 'core:cliente_edit' cliente.id %}" class="btn btn-sm btn-warning">
+                                Editar
+                            </a>
+                            <button class="btn btn-sm btn-danger delete-btn" 
+                                    data-id="{{ cliente.id }}" 
+                                    data-name="{{ cliente.nombre_completo }}"
+                                    data-url="{% url 'core:cliente_delete' cliente.id %}">
+                                Eliminar
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            No hay clientes registrados. <a href="{% url 'core:cliente_create' %}">Crear el primero</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const deleteButtons = document.querySelectorAll('.delete-btn');
+    
+    deleteButtons.forEach(button => {
+        button.addEventListener('click', async function() {
+            const clienteId = this.dataset.id;
+            const clienteName = this.dataset.name;
+            const url = this.dataset.url;
+            
+            if (!confirm(`¿Está seguro de eliminar el cliente "${clienteName}"?`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(url, {
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken'),
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    const row = document.getElementById(`cliente-row-${clienteId}`);
+                    row.style.transition = 'opacity 0.3s';
+                    row.style.opacity = '0';
+                    setTimeout(() => row.remove(), 300);
+                    
+                    showMessage(data.message, 'success');
+                } else {
+                    showMessage(data.message, 'danger');
+                }
+            } catch (error) {
+                showMessage('Error al eliminar el cliente', 'danger');
+            }
+        });
+    });
+});
+</script>
+{% endblock %}
+

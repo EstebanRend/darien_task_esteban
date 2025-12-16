@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}Bancos - Tu Crédito{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Bancos</h1>
+    <a href="{% url 'core:banco_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Crear Banco
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if bancos %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Tipo</th>
+                        <th>Dirección</th>
+                        <th>Clientes</th>
+                        <th>Créditos</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="bancos-table-body">
+                    {% for banco in bancos %}
+                    <tr id="banco-row-{{ banco.id }}">
+                        <td>{{ banco.id }}</td>
+                        <td><strong>{{ banco.nombre }}</strong></td>
+                        <td>
+                            <span class="badge bg-{% if banco.tipo == 'PRIVADO' %}primary{% else %}success{% endif %}">
+                                {{ banco.get_tipo_display }}
+                            </span>
+                        </td>
+                        <td>{{ banco.direccion|truncatewords:10 }}</td>
+                        <td>{{ banco.clientes.count }}</td>
+                        <td>{{ banco.creditos.count }}</td>
+                        <td>
+                            <a href="{% url 'core:banco_edit' banco.id %}" class="btn btn-sm btn-warning">
+                                Editar
+                            </a>
+                            <button class="btn btn-sm btn-danger delete-btn" 
+                                    data-id="{{ banco.id }}" 
+                                    data-name="{{ banco.nombre }}"
+                                    data-url="{% url 'core:banco_delete' banco.id %}">
+                                Eliminar
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            No hay bancos registrados. <a href="{% url 'core:banco_create' %}">Crear el primero</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const deleteButtons = document.querySelectorAll('.delete-btn');
+    
+    deleteButtons.forEach(button => {
+        button.addEventListener('click', async function() {
+            const bancoId = this.dataset.id;
+            const bancoName = this.dataset.name;
+            const url = this.dataset.url;
+            
+            if (!confirm(`¿Está seguro de eliminar el banco "${bancoName}"?`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(url, {
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken'),
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    const row = document.getElementById(`banco-row-${bancoId}`);
+                    row.style.transition = 'opacity 0.3s';
+                    row.style.opacity = '0';
+                    setTimeout(() => row.remove(), 300);
+                    
+                    showMessage(data.message, 'success');
+                } else {
+                    showMessage(data.message, 'danger');
+                }
+            } catch (error) {
+                showMessage('Error al eliminar el banco', 'danger');
+            }
+        });
+    });
+});
+</script>
+{% endblock %}
+

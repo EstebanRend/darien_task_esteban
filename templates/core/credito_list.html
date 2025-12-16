@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}Créditos - Tu Crédito{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Créditos</h1>
+    <a href="{% url 'core:credito_create' %}" class="btn btn-info">
+        <i class="bi bi-plus-circle"></i> Crear Crédito
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if creditos %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Cliente</th>
+                        <th>Tipo</th>
+                        <th>Descripción</th>
+                        <th>Banco</th>
+                        <th>Pago Min/Max</th>
+                        <th>Plazo</th>
+                        <th>Fecha</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="creditos-table-body">
+                    {% for credito in creditos %}
+                    <tr id="credito-row-{{ credito.id }}">
+                        <td>{{ credito.id }}</td>
+                        <td><strong>{{ credito.cliente.nombre_completo }}</strong></td>
+                        <td>
+                            <span class="badge bg-{% if credito.tipo_credito == 'AUTOMOTRIZ' %}primary{% elif credito.tipo_credito == 'HIPOTECARIO' %}success{% else %}warning{% endif %}">
+                                {{ credito.get_tipo_credito_display }}
+                            </span>
+                        </td>
+                        <td>{{ credito.descripcion|truncatewords:5 }}</td>
+                        <td>{{ credito.banco.nombre }}</td>
+                        <td>
+                            <small>
+                                ${{ credito.pago_minimo|floatformat:2 }} / 
+                                ${{ credito.pago_maximo|floatformat:2 }}
+                            </small>
+                        </td>
+                        <td>{{ credito.plazo_meses }} meses</td>
+                        <td>{{ credito.fecha_registro|date:"d/m/Y" }}</td>
+                        <td>
+                            <a href="{% url 'core:credito_edit' credito.id %}" class="btn btn-sm btn-warning">
+                                Editar
+                            </a>
+                            <button class="btn btn-sm btn-danger delete-btn" 
+                                    data-id="{{ credito.id }}" 
+                                    data-name="{{ credito.descripcion }}"
+                                    data-url="{% url 'core:credito_delete' credito.id %}">
+                                Eliminar
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            No hay créditos registrados. <a href="{% url 'core:credito_create' %}">Crear el primero</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const deleteButtons = document.querySelectorAll('.delete-btn');
+    
+    deleteButtons.forEach(button => {
+        button.addEventListener('click', async function() {
+            const creditoId = this.dataset.id;
+            const creditoName = this.dataset.name;
+            const url = this.dataset.url;
+            
+            if (!confirm(`¿Está seguro de eliminar el crédito "${creditoName}"?`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(url, {
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken'),
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    const row = document.getElementById(`credito-row-${creditoId}`);
+                    row.style.transition = 'opacity 0.3s';
+                    row.style.opacity = '0';
+                    setTimeout(() => row.remove(), 300);
+                    
+                    showMessage(data.message, 'success');
+                } else {
+                    showMessage(data.message, 'danger');
+                }
+            } catch (error) {
+                showMessage('Error al eliminar el crédito', 'danger');
+            }
+        });
+    });
+});
+</script>
+{% endblock %}
+
